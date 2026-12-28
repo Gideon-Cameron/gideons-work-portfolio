@@ -1,55 +1,66 @@
-import { useState, useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
-import Navbar from "./Components/Navbar";
-import Hero from "./Components/Hero";
-import Skills from "./Components/Skills";
-import Projects from "./Components/Projects";
-import MoreProjects from "./pages/MoreProjects";
-import Contact from "./Components/Contact";
-import Footer from "./Components/Footer";
-import { HelmetProvider } from "react-helmet-async";
+
+import { useState } from "react";
+import { testFirestoreWrite } from "./lib/firebaseTest";
 
 function App() {
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setLoading(true);
+    setMessage("Testing Firebase...");
+
+    try {
+      const id = await testFirestoreWrite(email, password);
+      setMessage(`Success! Blog post created. ID: ${id}`);
+    } catch (error) {
+      setMessage(`Error: ${error.message}`);
+    } finally {
+      setLoading(false);
     }
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme(theme === "light" ? "dark" : "light");
-  };
+  }
 
   return (
-    <HelmetProvider>
-    <Routes>
-      {/* Home Page */}
-      <Route
-        path="/"
-        element={
-          <div className="bg-white text-gray-900 dark:bg-gray-900 dark:text-white min-h-screen">
-            <Navbar toggleTheme={toggleTheme} theme={theme} />
-            <Hero />
-            <Skills />
-            <Projects />
-            <Contact />
-            <Footer />
-          </div>
-        }
-      />
+    <div style={{ padding: "40px" }}>
+      <h1>Firebase Admin Test</h1>
 
-      {/* More Projects Page */}
-      <Route
-        path="/more-projects"
-        element={<MoreProjects toggleTheme={toggleTheme} theme={theme} />}
-      />
-    </Routes>
-    </HelmetProvider>
+      <form onSubmit={handleSubmit}>
+        <div>
+          <label>Email</label>
+          <br />
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+
+        <br />
+
+        <div>
+          <label>Password</label>
+          <br />
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+
+        <br />
+
+        <button type="submit" disabled={loading}>
+          {loading ? "Testing..." : "Test Blog Creation"}
+        </button>
+      </form>
+
+      <p>{message}</p>
+    </div>
   );
 }
 
